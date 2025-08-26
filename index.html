@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Chatbot</title>
+</head>
+
+<body>
+    <form onsubmit="iaRequest(event)">
+        <input type="text" id="iaPromptInput" placeholder="Digite sua mensagem para o modelo de IA...">
+        <button type="submit">Enviar Mensagem</button>
+    </form>
+
+    <div id="response"></div>
+
+    <script>
+        setInterval(async () => console.log(await LanguageModel.availability()), 500)
+
+        async function iaRequest(e) {
+            e.preventDefault();
+
+            const promptText = document.getElementById('iaPromptInput').value;
+            const ai = await LanguageModel.create({
+                expectedInputLanguages: ["pt"],
+                monitor(m) {
+                    m.addEventListener('downloadprogress', async (e) => {
+                        console.log(`Downloaded ${e.loaded * 100}%`);
+                    });
+                },
+            });
+
+            const result = await ai.prompt(promptText);
+
+            document.getElementById('response').innerText = result;
+
+            return result;
+        }
+    </script>
+</body>
+</html>
